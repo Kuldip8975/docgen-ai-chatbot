@@ -1,0 +1,42 @@
+# Render Blueprint: backend API on the free plan (Dashboard → New → Blueprint → pick this repository).
+# Secrets marked sync: false are asked for once in the dashboard; they are never stored in Git.
+services:
+  - type: web
+    name: docgen-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: AUTH_REQUIRED
+        value: "true"
+      - key: WORKER_MODE
+        value: embedded
+      # the free plan has 512 MB RAM: one process, one background worker, small DuckDB budget
+      - key: WEB_CONCURRENCY
+        value: "1"
+      - key: WORKER_THREADS
+        value: "1"
+      - key: DUCKDB_MEMORY_LIMIT
+        value: 256MB
+      - key: DUCKDB_THREADS
+        value: "1"
+      - key: FILE_STORAGE_DIR
+        value: /data/files
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PROXY_SECRET
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: PINECONE_API_KEY
+        sync: false
+      - key: TAVILY_API_KEY
+        sync: false

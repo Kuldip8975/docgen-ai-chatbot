@@ -1,0 +1,86 @@
+{
+  "machine": {
+    "cpu": "Intel64 Family 6 Model 69 Stepping 1, GenuineIntel",
+    "cores": 4,
+    "ram_gb": 12.8,
+    "os": "Windows-10-10.0.19045-SP0",
+    "duckdb_memory_limit": "1GB"
+  },
+  "runs": [
+    {
+      "kind": "tabular",
+      "file": "sales_5gb.csv",
+      "size_gb": 5.01,
+      "rows": 93457943,
+      "stages": [
+        {
+          "stage": "Chunked upload (8 MB chunks)",
+          "seconds": 319.4,
+          "peak_rss_mb": 584,
+          "throughput": "16 MB/s"
+        },
+        {
+          "stage": "Ingest: CSV \u2192 Parquet + profile (DuckDB)",
+          "seconds": 322.8,
+          "peak_rss_mb": 547,
+          "throughput": "16 MB/s"
+        }
+      ],
+      "rows_loaded": 93457943,
+      "parquet_gb": 0.72,
+      "queries": [
+        {
+          "query": "Total revenue (full scan)",
+          "ms": 3556,
+          "rows": 1,
+          "peak_rss_mb": 400
+        },
+        {
+          "query": "Revenue by region & year",
+          "ms": 10441,
+          "rows": 15,
+          "peak_rss_mb": 419
+        },
+        {
+          "query": "Top 5 products by units (Enterprise)",
+          "ms": 3417,
+          "rows": 5,
+          "peak_rss_mb": 417
+        },
+        {
+          "query": "Monthly trend for Laptops",
+          "ms": 2703,
+          "rows": 36,
+          "peak_rss_mb": 382
+        },
+        {
+          "query": "Distinct customers proxy (approx)",
+          "ms": 4515,
+          "rows": 1,
+          "peak_rss_mb": 387
+        }
+      ]
+    },
+    {
+      "kind": "rag-text",
+      "file": "manual_200mb.txt",
+      "size_mb": 200,
+      "stages": [
+        {
+          "stage": "Chunked upload",
+          "seconds": 10.0,
+          "peak_rss_mb": 501
+        },
+        {
+          "stage": "Stream \u2192 chunk \u2192 embed (local) \u2192 vector store",
+          "seconds": 1253.8,
+          "peak_rss_mb": 517,
+          "throughput": "207 chunks/s"
+        }
+      ],
+      "chunks": 259659,
+      "retrieval_ms": 5778,
+      "top_hit": "Section 400936. The maintenance schedule for unit 400936 requires inspection of the hydraulic system, replacement of fil"
+    }
+  ]
+}

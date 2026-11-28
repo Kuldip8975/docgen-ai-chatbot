@@ -1,0 +1,258 @@
+{
+  "edited_company_report.docx": {
+    "mode": "edit",
+    "changes": [
+      "Replaced 'Q2 2026' → 'Q3 2026' (1 place)",
+      "Updated p3",
+      "Inserted 2 paragraph(s) after p7",
+      "Updated t0.r1.c1",
+      "Added a row to t0"
+    ],
+    "passed": true,
+    "score": 100,
+    "checks": [
+      {
+        "name": "Page size & orientation",
+        "passed": true,
+        "detail": "21.0×29.7 cm portrait"
+      },
+      {
+        "name": "Margins",
+        "passed": true,
+        "detail": "top 2.2, bottom 2.0, left 2.5, right 2.0"
+      },
+      {
+        "name": "Headers & footers (incl. logos)",
+        "passed": true,
+        "detail": "1 image(s) in headers/footers"
+      },
+      {
+        "name": "Body images kept",
+        "passed": true,
+        "detail": "1 image(s)"
+      },
+      {
+        "name": "Theme colors & fonts",
+        "passed": true,
+        "detail": "Calibri / Cambria"
+      },
+      {
+        "name": "Fonts",
+        "passed": true,
+        "detail": "only template fonts used"
+      },
+      {
+        "name": "Style definitions unchanged",
+        "passed": true,
+        "detail": "4 styles in use"
+      }
+    ],
+    "warnings": []
+  },
+  "generated_ai_strategy.docx": {
+    "mode": "generate",
+    "passed": true,
+    "score": 100,
+    "checks": [
+      {
+        "name": "Page size & orientation",
+        "passed": true,
+        "detail": "21.0×29.7 cm portrait"
+      },
+      {
+        "name": "Margins",
+        "passed": true,
+        "detail": "top 2.2, bottom 2.0, left 2.5, right 2.0"
+      },
+      {
+        "name": "Headers & footers (incl. logos)",
+        "passed": true,
+        "detail": "1 image(s) in headers/footers"
+      },
+      {
+        "name": "Theme colors & fonts",
+        "passed": true,
+        "detail": "Calibri / Cambria"
+      },
+      {
+        "name": "Fonts",
+        "passed": true,
+        "detail": "only template fonts used"
+      },
+      {
+        "name": "Style definitions unchanged",
+        "passed": true,
+        "detail": "4 styles in use"
+      },
+      {
+        "name": "Table design (style, borders, header shading)",
+        "passed": true,
+        "detail": "style Normal Table, header fill 1B2A4A"
+      }
+    ],
+    "warnings": []
+  },
+  "edited_pitch_deck.pptx": {
+    "mode": "edit",
+    "changes": [
+      "Replaced 'Q2 2026' → 'Q3 2026' (1 place)",
+      "Updated text of s2.sh3",
+      "Updated cell (1,1) of s3.sh3",
+      "Added slide 'Customer Wins'",
+      "Changed the title of slide 4"
+    ],
+    "passed": true,
+    "score": 100,
+    "checks": [
+      {
+        "name": "Slide size",
+        "passed": true,
+        "detail": "33.87×19.05 cm"
+      },
+      {
+        "name": "Theme colors & fonts",
+        "passed": true,
+        "detail": "Calibri / Calibri"
+      },
+      {
+        "name": "Slide masters & layouts",
+        "passed": true,
+        "detail": "1 master(s), 11 layouts"
+      },
+      {
+        "name": "Master graphics (logos, bars) & positions",
+        "passed": true,
+        "detail": "2 master graphic(s)"
+      },
+      {
+        "name": "Slides use template layouts",
+        "passed": true,
+        "detail": "Section Header, Title Only, Title Slide, Title and Content"
+      },
+      {
+        "name": "Fonts",
+        "passed": true,
+        "detail": "only template fonts used"
+      }
+    ],
+    "warnings": []
+  },
+  "generated_ai_strategy_deck.pptx": {
+    "mode": "generate",
+    "passed": true,
+    "score": 100,
+    "checks": [
+      {
+        "name": "Slide size",
+        "passed": true,
+        "detail": "33.87×19.05 cm"
+      },
+      {
+        "name": "Theme colors & fonts",
+        "passed": true,
+        "detail": "Calibri / Calibri"
+      },
+      {
+        "name": "Slide masters & layouts",
+        "passed": true,
+        "detail": "1 master(s), 11 layouts"
+      },
+      {
+        "name": "Master graphics (logos, bars) & positions",
+        "passed": true,
+        "detail": "2 master graphic(s)"
+      },
+      {
+        "name": "Slides use template layouts",
+        "passed": true,
+        "detail": "Section Header, Title Only, Title Slide, Title and Content"
+      },
+      {
+        "name": "Fonts",
+        "passed": true,
+        "detail": "only template fonts used"
+      }
+    ],
+    "warnings": []
+  },
+  "edited_sales_report.xlsx": {
+    "mode": "edit",
+    "changes": [
+      "Appended 2 row(s) to 'Sales' with the existing row style",
+      "Sales!A1 = Aurora Sample Co. — Sales Report Jan–May"
+    ],
+    "passed": true,
+    "score": 100,
+    "checks": [
+      {
+        "name": "'Sales': column widths",
+        "passed": true,
+        "detail": "5 custom widths"
+      },
+      {
+        "name": "'Sales': header style",
+        "passed": true,
+        "detail": "fill #1B2A4A, font Calibri"
+      },
+      {
+        "name": "'Sales': data cell style (borders, number format)",
+        "passed": true,
+        "detail": "number format General"
+      },
+      {
+        "name": "'Sales': freeze panes",
+        "passed": true,
+        "detail": "A5"
+      },
+      {
+        "name": "'Sales': print setup",
+        "passed": true,
+        "detail": "landscape"
+      },
+      {
+        "name": "'Sales': merged cells kept",
+        "passed": true,
+        "detail": "1 merged ranges"
+      },
+      {
+        "name": "'Sales': images & charts kept",
+        "passed": true,
+        "detail": "1 image(s), 0 chart(s)"
+      }
+    ],
+    "warnings": []
+  },
+  "generated_budget.xlsx": {
+    "mode": "generate",
+    "passed": true,
+    "score": 100,
+    "checks": [
+      {
+        "name": "'Budget': column widths",
+        "passed": true,
+        "detail": "6 custom widths"
+      },
+      {
+        "name": "'Budget': header style",
+        "passed": true,
+        "detail": "fill #1B2A4A, font Calibri"
+      },
+      {
+        "name": "'Budget': data cell style (borders, number format)",
+        "passed": true,
+        "detail": "number format General"
+      },
+      {
+        "name": "'Budget': freeze panes",
+        "passed": true,
+        "detail": "A5"
+      },
+      {
+        "name": "'Budget': print setup",
+        "passed": true,
+        "detail": "landscape"
+      }
+    ],
+    "warnings": []
+  }
+}

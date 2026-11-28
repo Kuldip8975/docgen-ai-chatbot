@@ -1,0 +1,29 @@
+# secrets
+.env
+*.env
+!.env.example
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# node
+node_modules/
+frontend/dist/
+
+# runtime data (uploads, parquet, vectors, sqlite, benchmarks)
+backend/data/
+
+# os / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# local Cloudflare dev state
+.wrangler/
+
+# personal documents used only for local testing
+PlaceNext_Updated_Report_Final.pdf

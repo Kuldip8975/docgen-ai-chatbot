@@ -1,0 +1,13 @@
+{$SITE_ADDRESS} {
+	encode gzip
+	request_body {
+		max_size 100MB
+	}
+	reverse_proxy api:8000 {
+		# chat replies stream as Server-Sent Events: send every chunk immediately
+		flush_interval -1
+		transport http {
+			read_timeout 10m
+		}
+	}
+}

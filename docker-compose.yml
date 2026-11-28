@@ -1,0 +1,63 @@
+# Production-like stack:  docker compose up --build   →  http://localhost:8000
+#   postgres  : PostgreSQL 17 (sessions, messages, files, datasets, job queue)
+#   api       : FastAPI + built React app (stateless; scale with --scale api=N behind a proxy)
+#   worker    : background ingestion (scale with --scale worker=N; jobs use FOR UPDATE SKIP LOCKED)
+# Secrets come from backend/.env (GROQ_API_KEY, GOOGLE_API_KEY, PINECONE_API_KEY, TAVILY_API_KEY, JWT_SECRET).
+
+x-app: &app
+  build: .
+  env_file: backend/.env
+  environment:
+    DATABASE_URL: postgresql+psycopg://docgen:docgen@postgres:5432/docgen
+    FILE_STORAGE_DIR: /data/files
+    ENVIRONMENT: production
+    AUTH_REQUIRED: "true"
+  volumes:
+    - files:/data          # uploaded files, Parquet datasets, local vectors (shared by api + workers)
+  depends_on:
+    postgres:
+      condition: service_healthy
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: docgen
+      POSTGRES_PASSWORD: docgen
+      POSTGRES_DB: docgen
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docgen"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    <<: *app
+    environment:
+      DATABASE_URL: postgresql+psycopg://docgen:docgen@postgres:5432/docgen
+      FILE_STORAGE_DIR: /data/files
+      ENVIRONMENT: production
+      AUTH_REQUIRED: "true"
+      WORKER_MODE: external
+    ports:
+      - "8000:8000"
+
+  worker:
+    <<: *app
+    command: ["python", "-m", "app.worker"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://docgen:docgen@postgres:5432/docgen
+      FILE_STORAGE_DIR: /data/files
+      ENVIRONMENT: production
+      AUTH_REQUIRED: "true"
+      WORKER_THREADS: "2"
+      DUCKDB_MEMORY_LIMIT: 2GB
+    healthcheck:
+      disable: true
+
+volumes:
+  pgdata:
+  files:

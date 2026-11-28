@@ -1,0 +1,77 @@
+# Production stack for one Oracle Cloud Always Free VM (Ampere A1, Ubuntu).  Run via ./setup.sh
+#   caddy    : HTTPS on 80/443 (free Let's Encrypt certificate for <ip>.sslip.io), proxies to the API
+#   api      : FastAPI (not published directly; only reachable through Caddy + the Cloudflare proxy secret)
+#   worker   : background ingestion / indexing
+#   postgres : PostgreSQL 17 on the VM's disk
+# Secrets: ../../backend/.env (API keys, JWT_SECRET, PROXY_SECRET) and ./.env (POSTGRES_PASSWORD, SITE_ADDRESS).
+name: docgen
+
+x-app: &app
+  build:
+    context: ../..
+  env_file: ../../backend/.env
+  volumes:
+    - files:/data
+  depends_on:
+    postgres:
+      condition: service_healthy
+  restart: unless-stopped
+
+x-env: &env
+  DATABASE_URL: postgresql+psycopg://docgen:${POSTGRES_PASSWORD:?run setup.sh}@postgres:5432/docgen
+  FILE_STORAGE_DIR: /data/files
+  ENVIRONMENT: production
+  AUTH_REQUIRED: "true"
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: docgen
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run setup.sh}
+      POSTGRES_DB: docgen
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docgen"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    <<: *app
+    environment:
+      <<: *env
+      WORKER_MODE: external
+      WEB_CONCURRENCY: "2"
+
+  worker:
+    <<: *app
+    command: ["python", "-m", "app.worker"]
+    environment:
+      <<: *env
+      WORKER_THREADS: "2"
+      DUCKDB_MEMORY_LIMIT: 4GB
+    healthcheck:
+      disable: true
+
+  caddy:
+    image: caddy:2-alpine
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?run setup.sh}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  files:
+  caddy_data:
+  caddy_config:
