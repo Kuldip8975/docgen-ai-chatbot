@@ -5,7 +5,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import List
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
@@ -82,6 +82,16 @@ class Settings(BaseSettings):
     # agents
     max_revisions: int = Field(default=2, alias="MAX_REVISIONS")
     history_messages: int = Field(default=8, alias="HISTORY_MESSAGES")
+
+    @field_validator("*", mode="before")
+    @classmethod
+    def _clean_pasted_value(cls, v):
+        """Values pasted into hosting dashboards often carry a trailing newline/space or wrapping quotes."""
+        if isinstance(v, str):
+            v = v.strip()
+            if len(v) >= 2 and v[0] == v[-1] and v[0] in "\"'":
+                v = v[1:-1].strip()
+        return v
 
     @property
     def cors_origin_list(self) -> List[str]:

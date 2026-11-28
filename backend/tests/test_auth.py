@@ -131,3 +131,12 @@ def test_cannot_attach_or_read_metadata_of_another_users_file(client, auth_on, f
         from app.models import Message
         assert all(not (m.meta or {}).get("attachments") for m in db.query(Message).filter(Message.session_id == sid_b))
     assert client.get(f"/api/files/{fid}/download", headers=bob).status_code == 404
+
+
+def test_settings_strip_whitespace_and_quotes_from_pasted_values(monkeypatch):
+    from app.core.config import Settings
+
+    monkeypatch.setenv("DATABASE_URL", '  "postgresql+psycopg://u.ref:pw@host:5432/postgres"\n')
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_test \n")
+    s = Settings()
+    assert s.database_url == "postgresql+psycopg://u.ref:pw@host:5432/postgres" and s.groq_api_key == "gsk_test"
