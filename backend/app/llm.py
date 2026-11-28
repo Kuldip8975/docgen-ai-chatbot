@@ -63,7 +63,16 @@ def extract_json(text: str) -> dict:
     start, end = text.find("{"), text.rfind("}")
     if start == -1 or end <= start:
         raise ValueError("no JSON object in the model output")
-    return json.loads(text[start:end + 1])
+    try:
+        return json.loads(text[start:end + 1])
+    except json.JSONDecodeError as exc:
+        if "Extra data" not in str(exc):
+            raise
+    # the model sometimes appends a second object or stray text after a complete one: keep the first object
+    obj, _ = json.JSONDecoder().raw_decode(text[start:])
+    if not isinstance(obj, dict):
+        raise ValueError("no JSON object in the model output")
+    return obj
 
 
 def _content(message) -> str:

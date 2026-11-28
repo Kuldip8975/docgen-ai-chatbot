@@ -182,8 +182,9 @@ def supervisor(state: AgentState, config: RunnableConfig) -> Dict[str, Any]:
     msg = state["user_message"]
     if re.search(r"\blogos?\b", msg, re.I):
         decision["use_logos"] = True
-    if _IMAGES_Q.search(msg):
-        decision["use_images"] = True
+    # pictures only when the user asks for them (the model sometimes sets the flag on its own, and an
+    # unrequested "no pictures found" notice confuses users)
+    decision["use_images"] = bool(_IMAGES_Q.search(msg))
     # "make it stylish / another design / 2 versions" on a deck WE generated (no template behind it) is a
     # re-design: build it again in built-in themes, from the same sources, instead of a no-op text edit
     target_e = by_id.get(decision.get("target_file_id") or "")
@@ -590,6 +591,27 @@ def _cite_to_number(value: str) -> str:
     return _CITE.sub(lambda m: f" [{m.group(1)}]", _MD_EMPHASIS.sub(r"\2", value))
 
 
+_SLIDE_COUNT = re.compile(r"\b(\d{1,2})[\s-]*(?:slides?|pages?)\b(?![\s-]*per)", re.I)
+
+
+def _fit_slide_count(plan: Dict[str, Any], message: str, sources: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """"A 6-slide deck" means 6 slides in total, the sources slide included: models often write more."""
+    m = _SLIDE_COUNT.search(message)
+    slides = plan.get("slides") or []
+    if not m or not slides:
+        return plan
+    wanted = int(m.group(1))
+    used = {f"S{n}" for n in re.findall(r"\[S(\d+)\]", json.dumps(slides))}
+    budget = wanted - (1 if any(s["id"] in used for s in sources) else 0)
+    if wanted < 2 or len(slides) <= budget:
+        return plan
+    first, last = slides[0], slides[-1]
+    closing = last if last.get("kind") == "closing" and len(slides) > 1 else None
+    middle = slides[1:-1] if closing else slides[1:]
+    keep = max(budget - 1 - (1 if closing else 0), 0)
+    return {**plan, "slides": [first, *middle[:keep], *([closing] if closing else [])]}
+
+
 def _with_sources(plan: Dict[str, Any], sources: List[Dict[str, Any]]) -> Dict[str, Any]:
     """Turn [S1] markers into [1] and append a sources section, so documents stay traceable."""
     used = sorted({int(n) for n in re.findall(r"\[S(\d+)\]", json.dumps(plan))})
@@ -644,6 +666,8 @@ def builder(state: AgentState, config: RunnableConfig) -> Dict[str, Any]:
             detail = "; ".join(log)
         else:
             template = svc.file_bytes(target["id"]) if target else {"docx": blank_docx_template, "pptx": blank_pptx_template, "xlsx": blank_xlsx_template}[ext]()
+            if ext == "pptx":
+                plan = _fit_slide_count(plan, state.get("user_message") or "", state.get("sources") or [])
             full = _with_sources(plan, state.get("sources") or [])
             if ext == "docx":
                 data = generate_docx(template, full["blocks"])
@@ -750,7 +774,10 @@ def validator(state: AgentState, config: RunnableConfig) -> Dict[str, Any]:
 
     filename = plain_name = _output_name(state, plan)
     if state.get("extra_outputs") and state.get("themes"):  # several designs: name every file by its theme
-        base, _, ext_ = filename.rpartition(".")
+        # the model may put "Design 1" / "Version 2" in the title; the theme label names each file instead
+        base, _, ext_ = plain_name.rpartition(".")
+        base = re.sub(r"_?(?:design|version|variant|option|style)_?\d+", "", base, flags=re.I).strip("_") or "presentation"
+        filename = plain_name = f"{base}.{ext_}"
         filename = f"{base}_{THEMES[state['themes'][0]]['label'].replace(' ', '_')}.{ext_}"
     saved = svc.save_output(out["bytes"], out["ext"], filename, target["id"] if target else None, after, report,
                             new_version=plan["mode"] == "edit")
@@ -791,7 +818,8 @@ def _output_name(state: AgentState, plan: Dict[str, Any]) -> str:
     if plan["mode"] == "edit":
         base = re.sub(r"_v\d+$", "", target["filename"].rsplit(".", 1)[0])
         return f"{base}_v{target.get('version', 1) + 1}.{plan['ext']}"
-    raw = re.sub(r"\.(docx|pptx|xlsx)$", "", (plan.get("filename") or "document").strip(), flags=re.I)
+    # drop any extension the model added ("brief.docx", "deck.json"), never glue it into the name
+    raw = re.sub(r"\.[A-Za-z0-9]{2,5}$", "", (plan.get("filename") or "document").strip())
     name = re.sub(r"[^A-Za-z0-9 _-]+", "", raw).strip().replace(" ", "_")[:60] or "document"
     return f"{name}.{plan['ext']}"
 

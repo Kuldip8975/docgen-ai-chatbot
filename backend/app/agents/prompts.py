@@ -112,7 +112,9 @@ bullets for lists and tables for comparisons/numbers. {_SOURCES_RULE}""",
     "pptx": f"""You write a presentation as slides. The visual design comes from the template automatically.
 Slide kinds: title (first slide: title + subtitle), section (divider: title + subtitle), content (title + 3-6
 concise bullets; sub-points as {{"text":"...","level":1}}), table (title + table rows, first row header, max 6
-rows x 5 cols), closing (last slide). Bullets: max ~15 words. Put talking points in notes. {_SOURCES_RULE}""",
+rows x 5 cols), closing (last slide). Bullets: max ~15 words. Put talking points in notes.
+The summary describes the content only (the design is applied automatically: never describe colours, styles,
+themes or layout), and the filename names the topic without words like "design 1" or "version 2". {_SOURCES_RULE}""",
     "xlsx": f"""You build spreadsheet data as sheets: name, optional title, headers and rows.
 Use real numbers (not strings) for numeric cells and Excel formulas (e.g. "=C5*D5", data starts on the row
 after the header) for computed columns. {_SOURCES_RULE}""",

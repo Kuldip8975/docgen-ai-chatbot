@@ -17,6 +17,7 @@ from app.documents.editor.pptx_editor import apply_pptx_operations
 from app.documents.editor.xlsx_editor import apply_xlsx_operations
 from app.documents.generator.docx_generator import generate_docx
 from app.documents.generator.pptx_generator import generate_pptx
+from app.documents.generator.themes import themed_pptx_template
 from app.documents.generator.xlsx_generator import generate_xlsx
 from app.documents.validator import validate_layout
 
@@ -92,6 +93,11 @@ def main() -> dict:
     out, log = apply_pptx_operations(pptx, PPTX_EDIT)
     save("edited_pitch_deck.pptx", a, out, "pptx", "edit", changes=log)
     save("generated_ai_strategy_deck.pptx", a, generate_pptx(pptx, PPTX_SLIDES), "pptx", "generate")
+    # no template: the same content in two built-in themes
+    for theme in ("midnight", "ocean"):
+        proto = themed_pptx_template(theme)
+        save(f"generated_ai_strategy_deck_{theme}_theme.pptx", analyze(proto, "pptx"), generate_pptx(proto, PPTX_SLIDES),
+             "pptx", "generate", theme=theme)
 
     xlsx = (TEMPLATES / "sales_report_template.xlsx").read_bytes()
     a = analyze(xlsx, "xlsx")

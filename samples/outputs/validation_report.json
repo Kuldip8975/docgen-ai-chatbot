@@ -175,6 +175,84 @@
     ],
     "warnings": []
   },
+  "generated_ai_strategy_deck_midnight_theme.pptx": {
+    "mode": "generate",
+    "theme": "midnight",
+    "passed": true,
+    "score": 100,
+    "checks": [
+      {
+        "name": "Slide size",
+        "passed": true,
+        "detail": "33.87×19.05 cm"
+      },
+      {
+        "name": "Theme colors & fonts",
+        "passed": true,
+        "detail": "Calibri / Calibri"
+      },
+      {
+        "name": "Slide masters & layouts",
+        "passed": true,
+        "detail": "1 master(s), 11 layouts"
+      },
+      {
+        "name": "Master graphics (logos, bars) & positions",
+        "passed": true,
+        "detail": "0 master graphic(s)"
+      },
+      {
+        "name": "Slides use template layouts",
+        "passed": true,
+        "detail": "Section Header, Title Only, Title Slide, Title and Content"
+      },
+      {
+        "name": "Fonts",
+        "passed": true,
+        "detail": "only template fonts used"
+      }
+    ],
+    "warnings": []
+  },
+  "generated_ai_strategy_deck_ocean_theme.pptx": {
+    "mode": "generate",
+    "theme": "ocean",
+    "passed": true,
+    "score": 100,
+    "checks": [
+      {
+        "name": "Slide size",
+        "passed": true,
+        "detail": "33.87×19.05 cm"
+      },
+      {
+        "name": "Theme colors & fonts",
+        "passed": true,
+        "detail": "Calibri / Calibri"
+      },
+      {
+        "name": "Slide masters & layouts",
+        "passed": true,
+        "detail": "1 master(s), 11 layouts"
+      },
+      {
+        "name": "Master graphics (logos, bars) & positions",
+        "passed": true,
+        "detail": "0 master graphic(s)"
+      },
+      {
+        "name": "Slides use template layouts",
+        "passed": true,
+        "detail": "Section Header, Title Only, Title Slide, Title and Content"
+      },
+      {
+        "name": "Fonts",
+        "passed": true,
+        "detail": "only template fonts used"
+      }
+    ],
+    "warnings": []
+  },
   "edited_sales_report.xlsx": {
     "mode": "edit",
     "changes": [

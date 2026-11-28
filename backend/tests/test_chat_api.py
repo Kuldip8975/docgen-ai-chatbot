@@ -278,7 +278,7 @@ def _deck_respond(route):
         if "supervisor of a document assistant" in system:
             return as_json(route)
         if "write a presentation" in system:
-            return as_json({"filename": "Atlas Deck", "summary": "A short deck.", "slides": [
+            return as_json({"filename": "Atlas Deck Design 1", "summary": "A short deck.", "slides": [
                 {"kind": "title", "title": "Project Atlas", "subtitle": "Placement portal"},
                 {"kind": "content", "title": "Overview", "bullets": ["Matches students to drives [S1]", {"text": "Role-based", "level": 1}]},
                 {"kind": "closing", "title": "Thank You"}]})
@@ -303,6 +303,7 @@ def test_deck_without_template_uses_themes_variants_and_source_logo(client, fake
     labels = [t["label"].replace(" ", "_") for t in THEMES.values()]
     assert len(arts) == 2 and len({a["filename"] for a in arts}) == 2
     assert all(a["filename"].startswith("Atlas_Deck_") and sum(l in a["filename"] for l in labels) == 1 for a in arts)
+    assert not any("Design" in a["filename"] for a in arts)  # "Design 1" from the model is dropped; the theme names the file
     data = client.get(f"/api/files/{arts[0]['id']}/download").content
     prs = Presentation(BytesIO(data))
     assert prs.slide_width > prs.slide_height * 1.7  # 16:9 theme, not the 4:3 blank default
@@ -509,3 +510,12 @@ def test_slow_web_search_falls_back_quickly(monkeypatch):
     monkeypatch.setattr(settings, "tavily_api_key", "test-key")
     assert ws.web_search("q")[0]["url"] == "https://x.test"
     assert calls == [("advanced", 20), ("basic", 10)]
+
+
+def test_pictures_are_only_added_when_the_user_asks(client, fake_llm, tmp_path):
+    sid = client.post("/api/sessions", json={}).json()["id"]
+    src = upload(client, sid, _docx_with_logo(tmp_path / "atlas_report.docx"))
+    # the routing model sets use_images on its own; the user never asked for pictures
+    fake_llm(_deck_respond(router("generate", output_format="pptx", source_file_ids=[src["id"]], use_images=True)))
+    msg = send(client, sid, "make a stylish presentation from this report", [src["id"]])
+    assert msg["meta"]["artifact_files"] and "picture" not in msg["content"].lower()

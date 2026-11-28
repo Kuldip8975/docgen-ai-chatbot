@@ -278,3 +278,37 @@ def test_file_lost_from_a_temporary_disk_gives_a_clear_message(client, sample_te
         storage.path(db.get(FileAsset, fid).storage_key).unlink()
     r = client.get(f"/api/files/{fid}/download")
     assert r.status_code == 410 and "upload or generate it again" in r.json()["detail"] and key
+
+
+def test_json_from_the_model_keeps_the_first_object_when_extra_data_follows():
+    import pytest
+
+    from app.llm import extract_json
+
+    assert extract_json('{"slides": [{"title": "A"}]}\n{"slides": []}') == {"slides": [{"title": "A"}]}
+    assert extract_json('```json\n{"a": 1}}\n```') == {"a": 1}
+    assert extract_json('Here you go: {"a": {"b": 2}} hope it helps') == {"a": {"b": 2}}
+    with pytest.raises(ValueError):
+        extract_json('{"a": 1,,}')
+
+
+def test_requested_slide_count_is_respected_including_the_sources_slide():
+    from app.agents.nodes import _fit_slide_count
+
+    slides = [{"kind": "title", "title": "T"}] + [{"kind": "content", "title": f"C{i}", "bullets": [f"x [S{i % 2 + 1}]"]} for i in range(6)] \
+        + [{"kind": "closing", "title": "Thanks"}]
+    plan = {"slides": slides}
+    sources = [{"id": "S1"}, {"id": "S2"}]
+    out = _fit_slide_count(plan, "Make a stylish 6-slide presentation", sources)["slides"]
+    assert len(out) == 5 and out[0]["kind"] == "title" and out[-1]["kind"] == "closing"  # + 1 sources slide = 6
+    assert _fit_slide_count(plan, "make a presentation", sources) is plan  # no count asked: unchanged
+    assert len(_fit_slide_count(plan, "a 10 slide deck", sources)["slides"]) == 8  # fewer than asked: unchanged
+    assert _fit_slide_count(plan, "PDF with 2 slides per page", sources) is plan  # a layout request, not a count
+
+
+def test_output_filenames_drop_any_extension_the_model_adds():
+    from app.agents.nodes import _output_name
+
+    for given, expected in (("AI brief.json", "AI_brief.pptx"), ("Deck.pptx", "Deck.pptx"), ("Report v2.final", "Report_v2.pptx"),
+                            ("Market 2026", "Market_2026.pptx")):
+        assert _output_name({}, {"mode": "generate", "ext": "pptx", "filename": given}) == expected
