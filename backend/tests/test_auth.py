@@ -140,3 +140,14 @@ def test_settings_strip_whitespace_and_quotes_from_pasted_values(monkeypatch):
     monkeypatch.setenv("GROQ_API_KEY", "gsk_test \n")
     s = Settings()
     assert s.database_url == "postgresql+psycopg://u.ref:pw@host:5432/postgres" and s.groq_api_key == "gsk_test"
+
+
+def test_plain_postgres_urls_use_the_bundled_psycopg_driver(monkeypatch):
+    from app.core.config import Settings
+
+    for url in ("postgresql://u.ref:pw@h:5432/postgres", "postgres://u.ref:pw@h:5432/postgres",
+                "postgresql+psycopg2://u.ref:pw@h:5432/postgres", "postgresql+psycopg://u.ref:pw@h:5432/postgres"):
+        monkeypatch.setenv("DATABASE_URL", url)
+        assert Settings().database_url == "postgresql+psycopg://u.ref:pw@h:5432/postgres"
+    monkeypatch.setenv("DATABASE_URL", "sqlite:///x.db")
+    assert Settings().database_url == "sqlite:///x.db"

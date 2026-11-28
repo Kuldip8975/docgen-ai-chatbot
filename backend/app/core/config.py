@@ -93,6 +93,14 @@ class Settings(BaseSettings):
                 v = v[1:-1].strip()
         return v
 
+    @field_validator("database_url", mode="after")
+    @classmethod
+    def _use_psycopg3(cls, v: str) -> str:
+        """Supabase/Render show postgres:// or postgresql:// URLs; the app ships the psycopg (v3) driver."""
+        import re
+
+        return re.sub(r"^postgres(?:ql)?(?:\+psycopg2)?://", "postgresql+psycopg://", v)
+
     @property
     def cors_origin_list(self) -> List[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
