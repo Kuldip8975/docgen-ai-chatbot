@@ -22,12 +22,33 @@ for _noisy in ("httpx", "httpcore", "urllib3", "pinecone"):  # request URLs can 
 logger = logging.getLogger("docgen")
 
 
+def describe_database_url(url: str) -> str:
+    """The shape of a connection string for troubleshooting: never the password, only a hint of the user."""
+    import re
+
+    m = re.match(r"^([\w+]+)://([^:@/]*)(?::[^@]*)?@(.*)$", url or "", re.S)
+    if not m:
+        return f"not a URL (length {len(url or '')}, starts with {url[:12]!r})"
+    user = m.group(2)
+    head, _, tail = user.partition(".")
+    user_hint = head + ("." + tail[:3] + "*" * max(len(tail) - 3, 0) if tail else "  <- no '.<project-ref>' part")
+    rest = m.group(3)
+    hostport, _, db = rest.partition("/")
+    return (f"scheme={m.group(1)!r} user={user_hint!r} host:port={hostport!r} database={db!r} "
+            f"length={len(url)} newlines={url.count(chr(10))} at-signs={url.count('@')}")
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     from app.auth import check_production_settings
 
     check_production_settings()
-    init_db()
+    try:
+        init_db()
+    except Exception:
+        logger.error("Database connection failed. DATABASE_URL as received (password hidden): %s",
+                     describe_database_url(settings.database_url))
+        raise
     stop = None
     if settings.worker_mode == "embedded":
         from app.jobs import start_workers
