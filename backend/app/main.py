@@ -110,7 +110,7 @@ async def security_headers(request: Request, call_next):
             "default-src 'self'", "script-src 'self' https://accounts.google.com/gsi/client",
             "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
             "frame-src https://accounts.google.com/gsi/", "connect-src 'self' https://accounts.google.com/gsi/",
-            "img-src 'self' data: https:", "media-src 'self'", "font-src 'self' data:",
+            "img-src 'self' data: https:", "media-src 'self' blob:", "font-src 'self' data:",
             "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'"]))
     if settings.environment == "production":
         response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")

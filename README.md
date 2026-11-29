@@ -1,6 +1,6 @@
 # DocGen AI — Multi-Agent Chatbot for Document Analysis, Editing & Generation
 
-**Live app:** https://docgen-ai-d5i.pages.dev &nbsp;·&nbsp; **Demo video:** https://docgen-ai-d5i.pages.dev/demo.mp4
+**Live app:** https://docgen-ai-d5i.pages.dev &nbsp;·&nbsp; **Demo video (4 min):** https://github.com/Kuldip8975/docgen-ai-chatbot/blob/main/frontend/public/demo.mp4
 (also the **View demo** button on the sign-in page)
 
 DocGen AI is a session-based chatbot where a team of LangGraph agents **analyses the layout of Word, PowerPoint

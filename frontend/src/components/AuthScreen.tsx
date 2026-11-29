@@ -34,14 +34,30 @@ const DEMO_URL = '/demo.mp4'
 
 function DemoModal({ onClose }: { onClose: () => void }) {
   const [available, setAvailable] = useState<boolean | null>(null)
+  const [src, setSrc] = useState<string>('')
   useEffect(() => {
-    // the SPA fallback answers unknown paths with index.html, so check that a real video is there
-    fetch(DEMO_URL, { method: 'HEAD' })
-      .then((r) => setAvailable(r.ok && (r.headers.get('content-type') || '').startsWith('video/')))
-      .catch(() => setAvailable(false))
+    // The static host ignores HTTP Range requests, so a streamed <video> cannot seek. The demo is small:
+    // download it once and play it from memory, where seeking always works. The SPA fallback answers
+    // unknown paths with index.html, so also check that a real video came back.
+    let url = ''
+    let cancelled = false
+    fetch(DEMO_URL)
+      .then(async (r) => {
+        if (!r.ok || !(r.headers.get('content-type') || '').startsWith('video/')) throw new Error('no video')
+        const blob = await r.blob()
+        if (cancelled) return
+        url = URL.createObjectURL(blob)
+        setSrc(url)
+        setAvailable(true)
+      })
+      .catch(() => !cancelled && setAvailable(false))
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    return () => {
+      cancelled = true
+      if (url) URL.revokeObjectURL(url)
+      window.removeEventListener('keydown', onKey)
+    }
   }, [onClose])
   return (
     <div className="modal-scrim" onClick={onClose} role="dialog" aria-modal="true" aria-label="Product demo">
@@ -51,7 +67,7 @@ function DemoModal({ onClose }: { onClose: () => void }) {
           <button className="icon-btn" onClick={onClose} aria-label="Close demo"><X size={18} /></button>
         </div>
         {available === null && <div className="modal-empty"><Loader2 className="spin" size={22} /></div>}
-        {available === true && <video className="demo-video" src={DEMO_URL} controls autoPlay playsInline />}
+        {available === true && <video className="demo-video" src={src} controls autoPlay playsInline />}
         {available === false && (
           <div className="modal-empty">
             <span className="hero-orb small"><Play size={22} /></span>
