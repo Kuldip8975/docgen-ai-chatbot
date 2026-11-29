@@ -776,7 +776,7 @@ def validator(state: AgentState, config: RunnableConfig) -> Dict[str, Any]:
     if state.get("extra_outputs") and state.get("themes"):  # several designs: name every file by its theme
         # the model may put "Design 1" / "Version 2" in the title; the theme label names each file instead
         base, _, ext_ = plain_name.rpartition(".")
-        base = re.sub(r"_?(?:design|version|variant|option|style)_?\d+", "", base, flags=re.I).strip("_") or "presentation"
+        base = re.sub(r"_?(?:design|version|variant|option|style)_?(?:\d+|[a-e])(?=_|$)", "", base, flags=re.I).strip("_") or "presentation"
         filename = plain_name = f"{base}.{ext_}"
         filename = f"{base}_{THEMES[state['themes'][0]]['label'].replace(' ', '_')}.{ext_}"
     saved = svc.save_output(out["bytes"], out["ext"], filename, target["id"] if target else None, after, report,

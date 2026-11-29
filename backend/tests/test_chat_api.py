@@ -278,7 +278,7 @@ def _deck_respond(route):
         if "supervisor of a document assistant" in system:
             return as_json(route)
         if "write a presentation" in system:
-            return as_json({"filename": "Atlas Deck Design 1", "summary": "A short deck.", "slides": [
+            return as_json({"filename": "Atlas Deck designA", "summary": "A short deck.", "slides": [
                 {"kind": "title", "title": "Project Atlas", "subtitle": "Placement portal"},
                 {"kind": "content", "title": "Overview", "bullets": ["Matches students to drives [S1]", {"text": "Role-based", "level": 1}]},
                 {"kind": "closing", "title": "Thank You"}]})
