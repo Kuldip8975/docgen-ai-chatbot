@@ -255,9 +255,19 @@ export function AuthScreen({ onAuthed }: { onAuthed: (u: UserInfo) => void }) {
   const [googleId, setGoogleId] = useState<string | null>(null)
   const googleRef = useRef<HTMLDivElement>(null)
   const [demo, setDemo] = useState(false)
+  const [waking, setWaking] = useState(false)
 
   useEffect(() => {
     api.authConfig().then((c) => setGoogleId(c.google_client_id)).catch(() => setGoogleId(null))
+    // free hosting sleeps when idle: say so while the first request waits for the server to wake up
+    const onWaking = () => setWaking(true)
+    const onAwake = () => setWaking(false)
+    window.addEventListener('docgen:waking', onWaking)
+    window.addEventListener('docgen:awake', onAwake)
+    return () => {
+      window.removeEventListener('docgen:waking', onWaking)
+      window.removeEventListener('docgen:awake', onAwake)
+    }
   }, [])
 
   useEffect(() => {
@@ -302,6 +312,7 @@ export function AuthScreen({ onAuthed }: { onAuthed: (u: UserInfo) => void }) {
       setError((err as Error).message)
     } finally {
       setBusy(false)
+      setWaking(false)
     }
   }
 
@@ -362,6 +373,11 @@ export function AuthScreen({ onAuthed }: { onAuthed: (u: UserInfo) => void }) {
             </div>
           </label>
           {error && <div className="error-bar" role="alert" style={{ margin: 0 }}>{error}</div>}
+          {busy && waking && (
+            <div className="muted" role="status" style={{ fontSize: 13, textAlign: 'center' }}>
+              Waking up the server (free hosting sleeps when idle) — this can take up to a minute…
+            </div>
+          )}
           <button className="btn primary btn-block" type="submit" disabled={busy}>
             {busy && <Loader2 size={15} className="spin" />} {mode === 'login' ? 'Sign in' : 'Create account'}
           </button>

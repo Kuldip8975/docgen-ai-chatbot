@@ -71,8 +71,28 @@ export type Health = {
   database: string
 }
 
+// The backend runs on a free plan that sleeps when idle and takes up to a minute to wake. While it wakes,
+// the edge answers 502/503/504 (or the connection fails): wait and retry instead of showing an error.
+const WAKE_DELAYS_MS = [3000, 5000, 8000, 10000, 12000, 15000]
+
+async function fetchWaking(url: string, init?: RequestInit): Promise<Response> {
+  for (let attempt = 0; ; attempt++) {
+    let res: Response | null = null
+    try {
+      res = await fetch(url, init)
+      if (![502, 503, 504].includes(res.status)) return res
+    } catch (err) {
+      if ((err as Error).name === 'AbortError' || attempt >= WAKE_DELAYS_MS.length) throw err
+    }
+    if (attempt >= WAKE_DELAYS_MS.length) return res as Response
+    window.dispatchEvent(new CustomEvent('docgen:waking', { detail: { attempt: attempt + 1 } }))
+    await new Promise((r) => setTimeout(r, WAKE_DELAYS_MS[attempt]))
+  }
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`/api${path}`, init)
+  const res = await fetchWaking(`/api${path}`, init)
+  window.dispatchEvent(new Event('docgen:awake'))
   if (res.status === 401 && !path.startsWith('/auth/')) {
     window.dispatchEvent(new Event('docgen:unauthorized'))
     throw new AuthError('Please sign in.')
